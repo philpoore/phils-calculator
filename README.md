@@ -2,6 +2,8 @@
 
 A fully-featured scientific calculator with a Tokyo Night hacker theme. Built with vanilla HTML, CSS, and JavaScript.
 
+![Scientific Calculator Screenshot](screenshot.png)
+
 ## Features
 
 - **Basic Operations** — Addition, subtraction, multiplication, division
@@ -9,14 +11,6 @@ A fully-featured scientific calculator with a Tokyo Night hacker theme. Built wi
 - **DEG/RAD Mode** — Toggle between degrees and radians for trigonometric functions
 - **Constants** — Pi and Euler's number (e)
 - **Keyboard Support** — Use your keyboard for quick calculations
-
-## Screenshot
-
-The calculator features the Tokyo Night color palette with:
-- Purple glow accents
-- JetBrains Mono monospace font
-- Color-coded buttons (operators, scientific functions, numbers)
-- Responsive design
 
 ## Quick Start
 
