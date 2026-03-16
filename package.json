@@ -1,0 +1,23 @@
+{
+  "name": "phils-calculator",
+  "version": "1.0.0",
+  "description": "Scientific calculator with Tokyo Night theme",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve src",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run tests/unit",
+    "test:dom": "vitest run tests/dom",
+    "test:e2e": "npx playwright test",
+    "test:all": "vitest run && npx playwright test"
+  },
+  "keywords": ["calculator", "scientific", "vanilla-js"],
+  "author": "Phil",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "jsdom": "^29.0.0",
+    "vitest": "^4.1.0"
+  }
+}
