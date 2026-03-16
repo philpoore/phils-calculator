@@ -1,93 +1,77 @@
 /**
  * DOM Integration tests
- * Tests the calculator UI interaction via jsdom
+ * Tests the calculator UI interaction by manually wiring up the Calculator class
+ * to a DOM structure (since jsdom doesn't support ES modules properly)
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import fs from 'fs';
 import path from 'path';
+import { Calculator } from '../../src/calculator.js';
 
 describe('DOM Integration', () => {
-  let dom;
   let document;
-  let window;
+  let calculator;
+  let currentOperandEl;
+  let previousOperandEl;
+  let modeIndicatorEl;
 
-  beforeEach(async () => {
+  function updateDisplay() {
+    const state = calculator.getState();
+    currentOperandEl.textContent = state.currentOperand;
+    if (state.operator !== null) {
+      previousOperandEl.textContent = state.previousOperand + ' ' + state.operator;
+    } else {
+      previousOperandEl.textContent = state.previousOperand;
+    }
+    modeIndicatorEl.textContent = state.isDegrees ? 'DEG' : 'RAD';
+  }
+
+  beforeEach(() => {
     // Load the HTML file
     const htmlPath = path.resolve(__dirname, '../../src/index.html');
     const html = fs.readFileSync(htmlPath, 'utf-8');
     
-    // Create a DOM with module support
-    dom = new JSDOM(html, {
-      runScripts: 'dangerously',
-      resources: 'usable',
+    // Create a DOM
+    const dom = new JSDOM(html, {
       url: 'http://localhost/',
     });
     
     document = dom.window.document;
-    window = dom.window;
 
-    // Load calculator module
-    const calcPath = path.resolve(__dirname, '../../src/calculator.js');
-    const calcCode = fs.readFileSync(calcPath, 'utf-8');
+    // Create calculator instance
+    calculator = new Calculator();
     
-    // Execute calculator module in jsdom context
-    const scriptEl = document.createElement('script');
-    scriptEl.type = 'module';
-    scriptEl.textContent = `
-      ${calcCode}
-      
-      // Create calculator instance
-      const calculator = new Calculator();
-      window.calculator = calculator;
-      
-      // Store references
-      const currentOperandEl = document.querySelector('.current-operand');
-      const previousOperandEl = document.querySelector('.previous-operand');
-      const modeIndicatorEl = document.querySelector('.mode-indicator');
-      const modeButtonEl = document.querySelector('[data-action="toggleMode"]');
-      
-      function updateDisplay() {
-        const state = calculator.getState();
-        currentOperandEl.textContent = state.currentOperand;
-        if (state.operator !== null) {
-          previousOperandEl.textContent = state.previousOperand + ' ' + state.operator;
-        } else {
-          previousOperandEl.textContent = state.previousOperand;
+    // Get display elements
+    currentOperandEl = document.querySelector('.current-operand');
+    previousOperandEl = document.querySelector('.previous-operand');
+    modeIndicatorEl = document.querySelector('.mode-indicator');
+    
+    // Wire up buttons manually (simulating what script.js does)
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const value = btn.dataset.value;
+        const func = btn.dataset.func;
+        
+        switch (action) {
+          case 'number': calculator.appendNumber(value); break;
+          case 'decimal': calculator.appendDecimal(); break;
+          case 'operator': calculator.setOperator(value); break;
+          case 'equals': calculator.calculate(); break;
+          case 'clear': calculator.clear(); break;
+          case 'backspace': calculator.backspace(); break;
+          case 'toggleSign': calculator.toggleSign(); break;
+          case 'toggleMode': calculator.toggleMode(); break;
+          case 'constant': calculator.insertConstant(value); break;
+          case 'function': calculator.applyFunction(func); break;
         }
-        modeIndicatorEl.textContent = state.isDegrees ? 'DEG' : 'RAD';
-        modeButtonEl.textContent = state.isDegrees ? 'DEG' : 'RAD';
-      }
-      
-      window.updateDisplay = updateDisplay;
-      
-      // Wire up buttons
-      document.querySelectorAll('.btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const action = btn.dataset.action;
-          const value = btn.dataset.value;
-          const func = btn.dataset.func;
-          
-          switch (action) {
-            case 'number': calculator.appendNumber(value); break;
-            case 'decimal': calculator.appendDecimal(); break;
-            case 'operator': calculator.setOperator(value); break;
-            case 'equals': calculator.calculate(); break;
-            case 'clear': calculator.clear(); break;
-            case 'backspace': calculator.backspace(); break;
-            case 'toggleSign': calculator.toggleSign(); break;
-            case 'toggleMode': calculator.toggleMode(); break;
-            case 'constant': calculator.insertConstant(value); break;
-            case 'function': calculator.applyFunction(func); break;
-          }
-          updateDisplay();
-        });
+        updateDisplay();
       });
-    `;
-    document.body.appendChild(scriptEl);
+    });
     
-    // Wait for script to execute
-    await new Promise(resolve => setTimeout(resolve, 100));
+    // Initial display update
+    updateDisplay();
   });
 
   const clickButton = (selector) => {
@@ -98,15 +82,15 @@ describe('DOM Integration', () => {
   };
 
   const getDisplay = () => {
-    return document.querySelector('.current-operand')?.textContent;
+    return currentOperandEl?.textContent;
   };
 
   const getPreviousDisplay = () => {
-    return document.querySelector('.previous-operand')?.textContent;
+    return previousOperandEl?.textContent;
   };
 
   const getModeIndicator = () => {
-    return document.querySelector('.mode-indicator')?.textContent;
+    return modeIndicatorEl?.textContent;
   };
 
   describe('Display', () => {

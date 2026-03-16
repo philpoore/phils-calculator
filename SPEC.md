@@ -1,10 +1,10 @@
 # Calculator App Specification
 
-A single-page HTML calculator with a hacker-style Tokyo Night theme.
+A single-page HTML scientific calculator with a hacker-style Tokyo Night theme.
 
 ## Overview
 
-A minimal, functional calculator built with vanilla HTML, CSS, and JavaScript in a single `index.html` file. The design follows the Tokyo Night color palette with a cyberpunk/hacker aesthetic.
+A fully-featured scientific calculator built with vanilla HTML, CSS, and JavaScript. The design follows the Tokyo Night color palette with a cyberpunk/hacker aesthetic. Includes comprehensive test coverage with Vitest and Playwright.
 
 ---
 
@@ -274,6 +274,85 @@ function calculate() {
 
 ---
 
+## Testing
+
+The project includes comprehensive test coverage using Vitest (unit/DOM tests) and Playwright (E2E tests).
+
+### Architecture for Testability
+
+The codebase is split into two modules:
+
+```
+src/
+├── calculator.js    <- Pure logic (Calculator class, exportable)
+└── script.js        <- UI layer (imports Calculator, wires DOM events)
+```
+
+- **`calculator.js`** — Contains the `Calculator` class with all calculation logic. No DOM dependencies. Exports for testing.
+- **`script.js`** — Thin UI layer that creates a Calculator instance and attaches event listeners. Uses ES modules (`type="module"` in HTML).
+
+### Test Structure
+
+```
+tests/
+├── unit/
+│   ├── arithmetic.test.js   # Basic operations (+, -, *, /)
+│   ├── scientific.test.js   # Trig, logs, powers, roots
+│   ├── factorial.test.js    # Factorial edge cases
+│   ├── format.test.js       # Helper functions (formatNumber)
+│   └── state.test.js        # Calculator state management
+├── dom/
+│   └── integration.test.js  # DOM integration with jsdom
+└── e2e/
+    └── calculator.spec.js   # Playwright browser tests
+```
+
+### Test Commands
+
+```bash
+npm test          # Run all Vitest tests (unit + DOM)
+npm run test:unit # Run unit tests only
+npm run test:e2e  # Run Playwright E2E tests
+npm run test:all  # Run everything (Vitest + Playwright)
+```
+
+### Unit Tests (118 tests)
+
+Test the `Calculator` class directly:
+
+- **Arithmetic** — Addition, subtraction, multiplication, division, chained operations
+- **Scientific** — sin/cos/tan (DEG/RAD), asin/acos/atan, sqrt/cbrt, x², xʸ, log/ln
+- **Factorial** — Valid inputs (0-170), edge cases, error handling
+- **Formatting** — Large numbers, decimals, scientific notation
+- **State** — Clear, backspace, sign toggle, decimal handling, operator chaining
+
+### DOM Integration Tests
+
+Test button clicks and display updates using jsdom:
+
+- Button interactions update display correctly
+- Scientific functions work via UI
+- Mode toggle (DEG/RAD) affects calculations
+- Error states display properly
+
+### E2E Tests (Playwright)
+
+Full browser tests:
+
+- Basic arithmetic operations
+- Scientific calculations
+- Chained operations
+- Error handling (division by zero, invalid inputs)
+- DEG/RAD mode switching
+- Keyboard input support
+
+### Configuration Files
+
+- **`vitest.config.js`** — Vitest config with jsdom environment
+- **`playwright.config.js`** — Playwright config with local server setup
+
+---
+
 ## Summary
 
 A scientific calculator with:
@@ -285,3 +364,4 @@ A scientific calculator with:
 - Full scientific function suite (trig, log, powers, roots)
 - DEG/RAD mode toggle
 - Constants (π, e)
+- Comprehensive test coverage (Vitest + Playwright)
